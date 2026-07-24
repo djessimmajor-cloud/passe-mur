@@ -1,0 +1,223 @@
+<title>Modération — Passe-Mur</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="style.css">
+<style>
+  .report-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 12px;
+  }
+  .report-reason {
+    background: #fbf3f1;
+    border-left: 3px solid var(--danger);
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+  }
+  .report-post {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+  }
+  .report-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .report-actions button { font-size: 0.85rem; padding: 6px 12px; }
+  .status-tag {
+    font-size: 0.75rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+</style>
+
+<header class="site-header">
+  <a href="index.html" class="brand">Passe-Mur</a>
+  <nav class="site-nav">
+    <a href="index.html">Accueil</a>
+    <a href="forum.html">Forum</a>
+    <button id="theme-toggle" class="theme-toggle" onclick="toggleTheme()" aria-label="Changer de thème">🌙</button>
+  </nav>
+</header>
+
+<main>
+  <div class="hero">
+    <h1>Modération</h1>
+    <p class="tagline">Accès réservé.</p>
+  </div>
+
+  <section class="block card" id="login-section">
+    <form class="stacked" id="login-form">
+      <div>
+        <label for="mod-secret">Phrase secrète</label>
+        <input type="password" id="mod-secret" required>
+      </div>
+      <div class="dialog-actions">
+        <button type="submit" class="btn">Se connecter</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="reports-section" style="display:none;">
+    <div class="forum-toolbar">
+      <h1>Signalements</h1>
+      <button class="btn-secondary" id="refresh-reports">Actualiser</button>
+    </div>
+    <div id="report-list"></div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<footer class="site-footer">
+  Passe-Mur — un espace de discussion publique, pensé pour rester sûr.
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="supabase-config.js"></script>
+<script>
+const toastEl = document.getElementById('toast');
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  setTimeout(() => toastEl.classList.remove('show'), 2500);
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str || '';
+  return div.innerHTML;
+}
+
+function formatDate(iso) {
+  return new Date(iso).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+let modSecret = sessionStorage.getItem('passe-mur-mod-secret') || null;
+
+async function tryLoadReports(secret) {
+  const { data, error } = await supabaseClient.rpc('admin_get_reports', { secret });
+
+  if (error) {
+    return { ok: false };
+  }
+
+  return { ok: true, data };
+}
+
+function renderReports(reports) {
+  const listEl = document.getElementById('report-list');
+
+  if (!reports.length) {
+    listEl.innerHTML = '<p class="empty-state">Aucun signalement en attente.</p>';
+    return;
+  }
+
+  listEl.innerHTML = reports.map(r => `
+    <div class="report-card" data-report-id="${r.report_id}">
+      <div class="report-reason">Motif : ${escapeHtml(r.reason)} · ${formatDate(r.reported_at)}</div>
+      ${r.post_id ? `
+        <div class="report-post">
+          <strong>${escapeHtml(r.post_pseudo)}</strong> dans "${escapeHtml(r.thread_title)}"
+          <span class="status-tag">${r.post_is_hidden ? 'masqué' : 'visible'}</span>
+          <div style="margin-top:6px;white-space:pre-wrap;">${escapeHtml(r.post_content)}</div>
+        </div>
+      ` : `<div class="report-post">Sujet : "${escapeHtml(r.thread_title)}"</div>`}
+      <div class="report-actions">
+        ${r.post_id ? `<button class="btn-secondary toggle-post" data-post-id="${r.post_id}" data-hidden="${r.post_is_hidden}">${r.post_is_hidden ? 'Réafficher le message' : 'Masquer le message'}</button>` : ''}
+        ${r.thread_id ? `<button class="btn-secondary toggle-thread" data-thread-id="${r.thread_id}">Masquer tout le sujet</button>` : ''}
+        <button class="btn resolve-report" data-report-id="${r.report_id}">Marquer comme traité</button>
+      </div>
+    </div>
+  `).join('');
+
+  listEl.querySelectorAll('.toggle-post').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const hidden = btn.dataset.hidden === 'true';
+      const { error } = await supabaseClient.rpc('admin_set_post_hidden', {
+        secret: modSecret, target_post_id: btn.dataset.postId, hidden: !hidden
+      });
+      if (error) { showToast('Erreur.'); return; }
+      showToast(hidden ? 'Message réaffiché.' : 'Message masqué.');
+      loadReports();
+    });
+  });
+
+  listEl.querySelectorAll('.toggle-thread').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const { error } = await supabaseClient.rpc('admin_set_thread_hidden', {
+        secret: modSecret, target_thread_id: btn.dataset.threadId, hidden: true
+      });
+      if (error) { showToast('Erreur.'); return; }
+      showToast('Sujet masqué.');
+      loadReports();
+    });
+  });
+
+  listEl.querySelectorAll('.resolve-report').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const { error } = await supabaseClient.rpc('admin_resolve_report', {
+        secret: modSecret, target_report_id: btn.dataset.reportId
+      });
+      if (error) { showToast('Erreur.'); return; }
+      showToast('Signalement traité.');
+      loadReports();
+    });
+  });
+}
+
+async function loadReports() {
+  const result = await tryLoadReports(modSecret);
+  if (!result.ok) {
+    showToast('Session expirée, reconnecte-toi.');
+    logout();
+    return;
+  }
+  renderReports(result.data);
+}
+
+function logout() {
+  modSecret = null;
+  sessionStorage.removeItem('passe-mur-mod-secret');
+  document.getElementById('login-section').style.display = '';
+  document.getElementById('reports-section').style.display = 'none';
+}
+
+document.getElementById('login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const secret = document.getElementById('mod-secret').value;
+  const result = await tryLoadReports(secret);
+
+  if (!result.ok) {
+    showToast('Mot de passe incorrect.');
+    return;
+  }
+
+  modSecret = secret;
+  sessionStorage.setItem('passe-mur-mod-secret', secret);
+  document.getElementById('login-section').style.display = 'none';
+  document.getElementById('reports-section').style.display = '';
+  renderReports(result.data);
+});
+
+document.getElementById('refresh-reports').addEventListener('click', loadReports);
+
+if (modSecret) {
+  tryLoadReports(modSecret).then(result => {
+    if (result.ok) {
+      document.getElementById('login-section').style.display = 'none';
+      document.getElementById('reports-section').style.display = '';
+      renderReports(result.data);
+    } else {
+      logout();
+    }
+  });
+}
+</script>
