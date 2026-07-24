@@ -1,0 +1,84 @@
+<title>Glossaire — Passe-Mur</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="style.css">
+<style>
+  .glossary-list { display: grid; gap: 12px; }
+  .glossary-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+  }
+  .glossary-item dt {
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .glossary-item dd { margin: 0; color: #333; }
+</style>
+
+<header class="site-header">
+  <a href="index.html" class="brand">Passe-Mur</a>
+  <nav class="site-nav">
+    <a href="index.html">Accueil</a>
+    <a href="specialites.html">Spécialités</a>
+    <a href="annuaire.html">Annuaire</a>
+    <a href="echanges.html">Échanges</a>
+    <a href="code.html">Code</a>
+    <a href="glossaire.html" class="active">Glossaire</a>
+    <a href="forum.html">Forum</a>
+    <button id="theme-toggle" class="theme-toggle" onclick="toggleTheme()" aria-label="Changer de thème">🌙</button>
+  </nav>
+</header>
+
+<main>
+  <div class="hero">
+    <h1>Glossaire</h1>
+    <p class="tagline">Les mots propres à l'univers Passe-Mur, expliqués en un seul endroit.</p>
+  </div>
+
+  <dl class="glossary-list">
+    <div class="glossary-item">
+      <dt>Passe-Mur</dt>
+      <dd>Membre du réseau ; par extension, le nom du réseau lui-même.</dd>
+    </div>
+    <div class="glossary-item">
+      <dt>La Voie</dt>
+      <dd>L'état d'esprit général du Passe-Mur : discrétion, agilité, autonomie, respect. On peut "quitter la Voie" en trahissant son esprit, même sans quitter le groupe.</dd>
+    </div>
+    <div class="glossary-item">
+      <dt>La Roue des Spécialités</dt>
+      <dd>La structure d'apprentissage du réseau : neuf domaines de compétence qui s'échangent entre membres, sans mentor ni élève fixe.</dd>
+    </div>
+    <div class="glossary-item">
+      <dt>Spécialité</dt>
+      <dd>Un des neuf domaines de compétence (Le Corps, Le Jeu, L'Ombre, Le Verbe, Le Masque, L'Ancre, La Mémoire, Le Savoir, La Main). Voir la page <a href="specialites.html">Spécialités</a>.</dd>
+    </div>
+    <div class="glossary-item">
+      <dt>Complet</dt>
+      <dd>Statut d'un Passe-Mur qui a reçu les neuf Spécialités en échange de la sienne. Un Passe-Mur Complet quitte traditionnellement le réseau actif.</dd>
+    </div>
+    <div class="glossary-item">
+      <dt>Point de passage</dt>
+      <dd>Le rôle que prend un Passe-Mur Complet après son retrait : il n'enseigne plus qu'occasionnellement, sans jamais chercher à recruter.</dd>
+    </div>
+    <div class="glossary-item">
+      <dt>L'Effacement</dt>
+      <dd>La technique centrale de la Spécialité L'Ombre : se fondre dans une foule et ne laisser aucune trace.</dd>
+    </div>
+    <div class="glossary-item">
+      <dt>Le Code</dt>
+      <dd>L'ensemble des règles éthiques du réseau, distinctes des règles techniques du forum. Voir la page <a href="code.html">Code</a>.</dd>
+    </div>
+    <div class="glossary-item">
+      <dt>Échange</dt>
+      <dd>Période d'enseignement mutuel entre deux Passe-Murs, chacun transmettant sa Spécialité à l'autre. Voir le <a href="echanges.html">tableau d'échanges</a>.</dd>
+    </div>
+  </dl>
+</main>
+
+<footer class="site-footer">
+  Passe-Mur — un espace de discussion publique, pensé pour rester sûr.
+</footer>

@@ -1,0 +1,255 @@
+<title>Annuaire — Passe-Mur</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="style.css">
+<style>
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .stat-tile {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    text-align: center;
+  }
+  .stat-value {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .stat-label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+  .top-specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .spec-tag {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 0.85rem;
+  }
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .filter-chip {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    color: var(--text);
+  }
+  .filter-chip.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .member-list {
+    display: grid;
+    gap: 12px;
+  }
+  .member-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+  }
+  .member-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+  .member-pseudo { font-weight: 600; }
+  .member-date { font-size: 0.8rem; color: var(--text-muted); }
+  .progress-track {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    height: 8px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .progress-fill {
+    background: var(--accent);
+    height: 100%;
+  }
+  .progress-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+</style>
+
+<header class="site-header">
+  <a href="index.html" class="brand">Passe-Mur</a>
+  <nav class="site-nav">
+    <a href="index.html">Accueil</a>
+    <a href="specialites.html">Spécialités</a>
+    <a href="annuaire.html" class="active">Annuaire</a>
+    <a href="echanges.html">Échanges</a>
+    <a href="code.html">Code</a>
+    <a href="glossaire.html">Glossaire</a>
+    <a href="forum.html">Forum</a>
+    <button id="theme-toggle" class="theme-toggle" onclick="toggleTheme()" aria-label="Changer de thème">🌙</button>
+  </nav>
+</header>
+
+<main>
+  <div class="hero">
+    <h1>Annuaire</h1>
+    <p class="tagline">Retrouve qui a quelle Spécialité pour proposer un échange.</p>
+  </div>
+
+  <section class="block card">
+    <h2>En chiffres</h2>
+    <div class="stats-grid">
+      <div class="stat-tile">
+        <div class="stat-value" id="stat-members">…</div>
+        <div class="stat-label">Passe-Murs</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-value" id="stat-threads">…</div>
+        <div class="stat-label">Sujets</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-value" id="stat-posts">…</div>
+        <div class="stat-label">Messages</div>
+      </div>
+    </div>
+    <div class="stat-label">Spécialités les plus choisies</div>
+    <div class="top-specs" id="top-specs"></div>
+  </section>
+
+  <section class="block">
+    <h2>Membres</h2>
+    <div class="filter-bar" id="filter-bar"></div>
+    <div class="member-list" id="member-list">
+      <p class="empty-state">Chargement…</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  Passe-Mur — un espace de discussion publique, pensé pour rester sûr.
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="supabase-config.js"></script>
+<script>
+const ALL_SPECIALITES = ["Le Corps", "Le Jeu", "L'Ombre", "Le Verbe", "Le Masque", "L'Ancre", "La Mémoire", "Le Savoir", "La Main"];
+let allMembers = [];
+let activeFilter = null;
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function formatDate(iso) {
+  return new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+function renderFilterBar() {
+  const bar = document.getElementById('filter-bar');
+  bar.innerHTML = `<span class="filter-chip${activeFilter === null ? ' active' : ''}" data-spec="">Toutes</span>` +
+    ALL_SPECIALITES.map(s => `<span class="filter-chip${activeFilter === s ? ' active' : ''}" data-spec="${escapeHtml(s)}">${escapeHtml(s)}</span>`).join('');
+
+  bar.querySelectorAll('.filter-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      activeFilter = chip.dataset.spec || null;
+      renderFilterBar();
+      renderMembers();
+    });
+  });
+}
+
+function renderMembers() {
+  const listEl = document.getElementById('member-list');
+  const filtered = activeFilter
+    ? allMembers.filter(m => (m.specialites || []).includes(activeFilter))
+    : allMembers;
+
+  if (!filtered.length) {
+    listEl.innerHTML = '<p class="empty-state">Aucun membre pour ce filtre.</p>';
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(m => {
+    const specs = m.specialites || [];
+    const pct = Math.round((specs.length / ALL_SPECIALITES.length) * 100);
+    return `
+      <div class="member-card">
+        <div class="member-header">
+          <span class="member-pseudo">${escapeHtml(m.pseudo)}</span>
+          <span class="member-date">depuis le ${formatDate(m.created_at)}</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div class="progress-label">${specs.length}/${ALL_SPECIALITES.length} Spécialités${specs.length === ALL_SPECIALITES.length ? ' — Complet' : ''}</div>
+        <div class="top-specs">${specs.map(s => `<span class="spec-tag">${escapeHtml(s)}</span>`).join('') || '<span class="spec-tag">Aucune spécialité choisie</span>'}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+async function loadStats() {
+  const [{ count: memberCount }, { count: threadCount }, { count: postCount }] = await Promise.all([
+    supabaseClient.from('members').select('*', { count: 'exact', head: true }),
+    supabaseClient.from('threads').select('*', { count: 'exact', head: true }),
+    supabaseClient.from('posts').select('*', { count: 'exact', head: true }),
+  ]);
+
+  document.getElementById('stat-members').textContent = memberCount ?? 0;
+  document.getElementById('stat-threads').textContent = threadCount ?? 0;
+  document.getElementById('stat-posts').textContent = postCount ?? 0;
+}
+
+function renderTopSpecs() {
+  const tally = {};
+  ALL_SPECIALITES.forEach(s => tally[s] = 0);
+  allMembers.forEach(m => (m.specialites || []).forEach(s => { if (tally[s] !== undefined) tally[s]++; }));
+
+  const sorted = Object.entries(tally).sort((a, b) => b[1] - a[1]).filter(([, n]) => n > 0).slice(0, 5);
+  const el = document.getElementById('top-specs');
+  el.innerHTML = sorted.length
+    ? sorted.map(([s, n]) => `<span class="spec-tag">${escapeHtml(s)} · ${n}</span>`).join('')
+    : '<span class="spec-tag">Pas encore de données</span>';
+}
+
+async function loadMembers() {
+  const { data, error } = await supabaseClient
+    .from('members')
+    .select('pseudo, specialites, created_at')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    document.getElementById('member-list').innerHTML = '<p class="empty-state">Impossible de charger l\'annuaire.</p>';
+    console.error(error);
+    return;
+  }
+
+  allMembers = data;
+  renderTopSpecs();
+  renderFilterBar();
+  renderMembers();
+}
+
+loadStats();
+loadMembers();
+</script>

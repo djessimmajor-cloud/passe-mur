@@ -1,6 +1,7 @@
 <title>Sujet — Passe-Mur</title>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="theme.js"></script>
 <link rel="stylesheet" href="style.css">
 
 <header class="site-header">
@@ -8,7 +9,12 @@
   <nav class="site-nav">
     <a href="index.html">Accueil</a>
     <a href="specialites.html">Spécialités</a>
+    <a href="annuaire.html">Annuaire</a>
+    <a href="echanges.html">Échanges</a>
+    <a href="code.html">Code</a>
+    <a href="glossaire.html">Glossaire</a>
     <a href="forum.html" class="active">Forum</a>
+    <button id="theme-toggle" class="theme-toggle" onclick="toggleTheme()" aria-label="Changer de thème">🌙</button>
   </nav>
 </header>
 
@@ -110,10 +116,18 @@ async function loadThread() {
   await loadPosts();
 }
 
+function getReactedIds() {
+  try {
+    return JSON.parse(localStorage.getItem('passe-mur-useful-reacted') || '[]');
+  } catch {
+    return [];
+  }
+}
+
 async function loadPosts() {
   const { data, error } = await supabaseClient
     .from('posts')
-    .select('id, pseudo, content, created_at')
+    .select('id, pseudo, content, created_at, useful_count')
     .eq('thread_id', threadId)
     .order('created_at', { ascending: true });
 
@@ -123,6 +137,8 @@ async function loadPosts() {
     return;
   }
 
+  const reacted = getReactedIds();
+
   postListEl.innerHTML = data.map(p => `
     <div class="post">
       <div class="post-meta">
@@ -130,6 +146,9 @@ async function loadPosts() {
         <button class="report-link" data-post-id="${p.id}">Signaler</button>
       </div>
       <div class="post-content">${escapeHtml(p.content)}</div>
+      <button class="useful-btn${reacted.includes(p.id) ? ' reacted' : ''}" data-post-id="${p.id}" ${reacted.includes(p.id) ? 'disabled' : ''}>
+        👍 Utile (${p.useful_count || 0})
+      </button>
     </div>
   `).join('');
 
@@ -137,6 +156,23 @@ async function loadPosts() {
     btn.addEventListener('click', () => {
       reportTargetPostId = btn.dataset.postId;
       reportDialog.showModal();
+    });
+  });
+
+  postListEl.querySelectorAll('.useful-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const postId = btn.dataset.postId;
+      btn.disabled = true;
+      const { error } = await supabaseClient.rpc('increment_useful', { target_post_id: postId });
+      if (error) {
+        console.error(error);
+        btn.disabled = false;
+        return;
+      }
+      const ids = getReactedIds();
+      ids.push(postId);
+      localStorage.setItem('passe-mur-useful-reacted', JSON.stringify(ids));
+      await loadPosts();
     });
   });
 }

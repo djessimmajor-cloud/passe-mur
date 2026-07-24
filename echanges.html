@@ -1,0 +1,205 @@
+<title>Échanges — Passe-Mur</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="style.css">
+<style>
+  .trade-list { display: grid; gap: 12px; }
+  .trade-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+  }
+  .trade-terms {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .trade-tag {
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .trade-offre { background: #eaf4f0; color: var(--accent-hover); }
+  .trade-cherche { background: #f4f1e8; color: #8a6d1d; }
+  .trade-arrow { color: var(--text-muted); }
+  .trade-meta { font-size: 0.8rem; color: var(--text-muted); margin-top: 6px; }
+  select {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: var(--font);
+    font-size: 0.95rem;
+    width: 100%;
+  }
+</style>
+
+<header class="site-header">
+  <a href="index.html" class="brand">Passe-Mur</a>
+  <nav class="site-nav">
+    <a href="index.html">Accueil</a>
+    <a href="specialites.html">Spécialités</a>
+    <a href="annuaire.html">Annuaire</a>
+    <a href="echanges.html" class="active">Échanges</a>
+    <a href="code.html">Code</a>
+    <a href="glossaire.html">Glossaire</a>
+    <a href="forum.html">Forum</a>
+    <button id="theme-toggle" class="theme-toggle" onclick="toggleTheme()" aria-label="Changer de thème">🌙</button>
+  </nav>
+</header>
+
+<main>
+  <div class="forum-toolbar">
+    <h1>Tableau d'échanges</h1>
+    <button class="btn" id="open-new-trade">Proposer un échange</button>
+  </div>
+  <p style="color: var(--text-muted); margin-top: -8px;">
+    "J'offre Le Verbe, je cherche L'Ombre" — poste ce que tu peux enseigner et ce que tu cherches à apprendre.
+  </p>
+
+  <div id="trade-list" class="trade-list" style="margin-top: 20px;">
+    <p class="empty-state">Chargement…</p>
+  </div>
+</main>
+
+<dialog id="new-trade-dialog">
+  <div class="dialog-body">
+    <h3>Proposer un échange</h3>
+    <form class="stacked" id="new-trade-form">
+      <div>
+        <label for="trade-pseudo">Ton pseudo</label>
+        <input type="text" id="trade-pseudo" required maxlength="30">
+      </div>
+      <div>
+        <label for="trade-offre">Tu offres</label>
+        <select id="trade-offre" required></select>
+      </div>
+      <div>
+        <label for="trade-cherche">Tu cherches</label>
+        <select id="trade-cherche" required></select>
+      </div>
+      <div>
+        <label for="trade-message">Message (optionnel)</label>
+        <textarea id="trade-message" maxlength="500" placeholder="Précise si tu veux : disponibilités, niveau..."></textarea>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn-secondary" id="cancel-new-trade">Annuler</button>
+        <button type="submit" class="btn">Publier</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<footer class="site-footer">
+  Passe-Mur — un espace de discussion publique, pensé pour rester sûr.
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="supabase-config.js"></script>
+<script>
+const ALL_SPECIALITES = ["Le Corps", "Le Jeu", "L'Ombre", "Le Verbe", "Le Masque", "L'Ancre", "La Mémoire", "Le Savoir", "La Main"];
+const toastEl = document.getElementById('toast');
+
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  setTimeout(() => toastEl.classList.remove('show'), 2500);
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function formatDate(iso) {
+  return new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+const offreSelect = document.getElementById('trade-offre');
+const chercheSelect = document.getElementById('trade-cherche');
+[offreSelect, chercheSelect].forEach(sel => {
+  sel.innerHTML = ALL_SPECIALITES.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+});
+
+async function loadTrades() {
+  const { data, error } = await supabaseClient
+    .from('trades')
+    .select('id, pseudo, offre, cherche, message, created_at')
+    .order('created_at', { ascending: false });
+
+  const listEl = document.getElementById('trade-list');
+
+  if (error) {
+    listEl.innerHTML = '<p class="empty-state">Impossible de charger les échanges.</p>';
+    console.error(error);
+    return;
+  }
+
+  if (!data.length) {
+    listEl.innerHTML = '<p class="empty-state">Aucun échange proposé pour l\'instant.</p>';
+    return;
+  }
+
+  listEl.innerHTML = data.map(t => `
+    <div class="trade-card">
+      <div class="trade-terms">
+        <span class="trade-tag trade-offre">Offre : ${escapeHtml(t.offre)}</span>
+        <span class="trade-arrow">→</span>
+        <span class="trade-tag trade-cherche">Cherche : ${escapeHtml(t.cherche)}</span>
+      </div>
+      ${t.message ? `<div>${escapeHtml(t.message)}</div>` : ''}
+      <div class="trade-meta">par ${escapeHtml(t.pseudo)} · ${formatDate(t.created_at)}</div>
+    </div>
+  `).join('');
+}
+
+const dialog = document.getElementById('new-trade-dialog');
+document.getElementById('open-new-trade').addEventListener('click', () => {
+  const savedPseudo = localStorage.getItem('passe-mur-pseudo');
+  if (savedPseudo) document.getElementById('trade-pseudo').value = savedPseudo;
+  dialog.showModal();
+});
+document.getElementById('cancel-new-trade').addEventListener('click', () => dialog.close());
+
+document.getElementById('new-trade-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const pseudo = document.getElementById('trade-pseudo').value.trim();
+  const offre = offreSelect.value;
+  const cherche = chercheSelect.value;
+  const message = document.getElementById('trade-message').value.trim() || null;
+
+  if (pseudo.length < 2) {
+    showToast('Choisis un pseudo.');
+    return;
+  }
+  if (offre === cherche) {
+    showToast('Choisis deux Spécialités différentes.');
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from('trades')
+    .insert({ pseudo, offre, cherche, message });
+
+  if (error) {
+    showToast("Erreur lors de la publication.");
+    console.error(error);
+    return;
+  }
+
+  localStorage.setItem('passe-mur-pseudo', pseudo);
+  dialog.close();
+  document.getElementById('new-trade-form').reset();
+  showToast('Échange publié.');
+  loadTrades();
+});
+
+loadTrades();
+</script>
