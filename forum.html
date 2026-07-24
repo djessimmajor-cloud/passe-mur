@@ -1,0 +1,150 @@
+<title>Forum — Passe-Mur</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="style.css">
+
+<header class="site-header">
+  <a href="index.html" class="brand">Passe-Mur</a>
+  <nav class="site-nav">
+    <a href="index.html">Accueil</a>
+    <a href="specialites.html">Spécialités</a>
+    <a href="forum.html" class="active">Forum</a>
+  </nav>
+</header>
+
+<main>
+  <div class="forum-toolbar">
+    <h1>Forum</h1>
+    <button class="btn" id="open-new-thread">Nouveau sujet</button>
+  </div>
+
+  <div id="thread-list" class="thread-list">
+    <p class="empty-state">Chargement des sujets…</p>
+  </div>
+</main>
+
+<dialog id="new-thread-dialog">
+  <div class="dialog-body">
+    <h3>Nouveau sujet</h3>
+    <form class="stacked" id="new-thread-form">
+      <div>
+        <label for="thread-pseudo">Ton pseudo</label>
+        <input type="text" id="thread-pseudo" required maxlength="30" placeholder="ex : Ombre-Grise">
+      </div>
+      <div>
+        <label for="thread-title">Titre du sujet</label>
+        <input type="text" id="thread-title" required maxlength="120" placeholder="De quoi veux-tu parler ?">
+      </div>
+      <div>
+        <label for="thread-content">Premier message</label>
+        <textarea id="thread-content" required maxlength="5000"></textarea>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn-secondary" id="cancel-new-thread">Annuler</button>
+        <button type="submit" class="btn">Publier</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<footer class="site-footer">
+  Passe-Mur — un espace de discussion publique, pensé pour rester sûr.
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="supabase-config.js"></script>
+<script>
+const threadListEl = document.getElementById('thread-list');
+const dialog = document.getElementById('new-thread-dialog');
+const toastEl = document.getElementById('toast');
+
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  setTimeout(() => toastEl.classList.remove('show'), 2500);
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function formatDate(iso) {
+  const d = new Date(iso);
+  return d.toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+async function loadThreads() {
+  const { data, error } = await supabaseClient
+    .from('threads')
+    .select('id, title, pseudo, created_at')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    threadListEl.innerHTML = '<p class="empty-state">Impossible de charger les sujets pour le moment.</p>';
+    console.error(error);
+    return;
+  }
+
+  if (!data.length) {
+    threadListEl.innerHTML = '<p class="empty-state">Aucun sujet pour l\'instant. Sois le premier à en lancer un.</p>';
+    return;
+  }
+
+  threadListEl.innerHTML = data.map(t => `
+    <a class="thread-item" href="thread.html?id=${t.id}">
+      <div class="thread-title">${escapeHtml(t.title)}</div>
+      <div class="thread-meta">par ${escapeHtml(t.pseudo)} · ${formatDate(t.created_at)}</div>
+    </a>
+  `).join('');
+}
+
+document.getElementById('open-new-thread').addEventListener('click', () => {
+  const savedPseudo = localStorage.getItem('passe-mur-pseudo');
+  if (savedPseudo) document.getElementById('thread-pseudo').value = savedPseudo;
+  dialog.showModal();
+});
+
+document.getElementById('cancel-new-thread').addEventListener('click', () => dialog.close());
+
+document.getElementById('new-thread-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const pseudo = document.getElementById('thread-pseudo').value.trim();
+  const title = document.getElementById('thread-title').value.trim();
+  const content = document.getElementById('thread-content').value.trim();
+
+  if (pseudo.length < 2 || title.length < 3 || content.length < 1) {
+    showToast('Remplis correctement le formulaire.');
+    return;
+  }
+
+  localStorage.setItem('passe-mur-pseudo', pseudo);
+
+  const { data: thread, error } = await supabaseClient
+    .from('threads')
+    .insert({ pseudo, title })
+    .select()
+    .single();
+
+  if (error) {
+    showToast("Erreur lors de la création du sujet.");
+    console.error(error);
+    return;
+  }
+
+  const { error: postError } = await supabaseClient
+    .from('posts')
+    .insert({ thread_id: thread.id, pseudo, content });
+
+  if (postError) {
+    console.error(postError);
+  }
+
+  window.location.href = `thread.html?id=${thread.id}`;
+});
+
+loadThreads();
+</script>

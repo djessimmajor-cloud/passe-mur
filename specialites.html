@@ -1,0 +1,381 @@
+<title>La Roue des Spécialités — Passe-Mur</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="style.css">
+<style>
+  main { max-width: 1000px; }
+  .spec-grid {
+    display: grid;
+    gap: 16px;
+    margin-top: 8px;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 640px) {
+    .spec-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (min-width: 960px) {
+    .spec-grid { grid-template-columns: 1fr 1fr 1fr; }
+  }
+  .spec-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px 22px;
+  }
+  .spec-card h3 {
+    margin: 0 0 8px;
+    font-size: 1.1rem;
+  }
+  .spec-card p {
+    margin: 0;
+    color: #333;
+  }
+  .spec-oath {
+    margin-top: 10px;
+    padding: 10px 14px;
+    background: #f4f1e8;
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    font-size: 0.9rem;
+    color: #4a4a4a;
+  }
+  .warning-block {
+    background: #fbf3f1;
+    border: 1px solid #e8c9c3;
+    border-radius: var(--radius);
+    padding: 20px 22px;
+  }
+  .warning-block h2 { color: var(--danger); }
+
+  .join-section {
+    text-align: center;
+  }
+  .counter {
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .counter-label {
+    color: var(--text-muted);
+    margin-bottom: 20px;
+  }
+  .join-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .checkbox-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .checkbox-item input { margin: 0; }
+</style>
+
+<header class="site-header">
+  <a href="index.html" class="brand">Passe-Mur</a>
+  <nav class="site-nav">
+    <a href="index.html">Accueil</a>
+    <a href="specialites.html" class="active">Spécialités</a>
+    <a href="forum.html">Forum</a>
+  </nav>
+</header>
+
+<main>
+  <div class="hero">
+    <h1>La Roue des Spécialités</h1>
+    <p class="tagline">Fini le mentor unique et l'élève unique. Chaque Passe-Mur entre dans le groupe avec un talent naturel qui devient sa Spécialité — et l'enseigne à tous les autres, à tour de rôle.</p>
+  </div>
+
+  <section class="block card">
+    <h2>Le principe</h2>
+    <p>
+      Il n'y a plus de hiérarchie fixe : tout le monde est mentor de quelqu'un et élève de
+      quelqu'un d'autre en même temps. Un Passe-Mur fort dans une Spécialité mais qui en
+      manque une autre cherche activement un échange — quelques mois d'enseignement mutuel,
+      intense, presque une immersion totale. Ce système forme un réseau plutôt qu'une pyramide.
+    </p>
+    <p>
+      L'objectif n'est plus "avoir un mentor", mais devenir <strong>Complet</strong> : maîtriser
+      les neuf Spécialités, une fois qu'on les a toutes reçues en échange de la sienne.
+    </p>
+  </section>
+
+  <section class="block">
+    <h2>Les neuf Spécialités</h2>
+    <div class="spec-grid">
+      <div class="spec-card">
+        <h3>Le Corps</h3>
+        <p>
+          Maîtrise physique individuelle poussée à l'extrême : parkour, résistance, contrôle
+          du souffle, encaissement de la douleur. Celui qui la porte entraîne les autres à
+          repousser leurs limites physiques réelles, sans jamais franchir la ligne de la mise
+          en danger inutile.
+        </p>
+      </div>
+
+      <div class="spec-card">
+        <h3>Le Jeu</h3>
+        <p>
+          Sport collectif et esprit d'équipe : savoir jouer avec les autres, encaisser une
+          défaite, porter un groupe, s'intégrer vite n'importe où grâce au sport. Là où le
+          Corps travaille les limites du corps seul, le Jeu travaille les limites du corps
+          avec les autres.
+        </p>
+      </div>
+
+      <div class="spec-card">
+        <h3>L'Ombre</h3>
+        <p>
+          Discrétion et déplacement invisible — l'Effacement. Apprendre à se fondre dans une
+          foule, à ne laisser aucune trace, à lire un environnement et les regards autour de soi.
+        </p>
+      </div>
+
+      <div class="spec-card">
+        <h3>Le Verbe</h3>
+        <p>
+          Persuasion, rhétorique, art de désamorcer un conflit par les mots seuls. Négociation,
+          improvisation verbale, faire dire la vérité à quelqu'un sans jamais mentir soi-même.
+        </p>
+      </div>
+
+      <div class="spec-card">
+        <h3>Le Masque</h3>
+        <p>
+          Lecture sociale et influence : décoder les intentions réelles derrière un comportement,
+          repérer une manipulation en cours, s'adapter à n'importe quel groupe social.
+        </p>
+      </div>
+
+      <div class="spec-card">
+        <h3>L'Ancre</h3>
+        <p>
+          Solidité mentale : rester calme sous pression extrême, résister à la peur, au stress,
+          à la manipulation adverse. Proche de la préparation mentale des athlètes de l'extrême.
+        </p>
+      </div>
+
+      <div class="spec-card">
+        <h3>La Mémoire</h3>
+        <p>
+          Analyse de terrain et renseignement : mémorisation rapide, reconstitution de schémas
+          à partir de fragments d'information incomplets, déduction dans l'action. Le "cerveau"
+          tactique du groupe.
+        </p>
+      </div>
+
+      <div class="spec-card">
+        <h3>Le Savoir</h3>
+        <p>
+          Culture générale et savoirs fondamentaux : maths, français, sciences, histoire,
+          actualité. Là où la Mémoire traite l'information sur le terrain, le Savoir est la
+          base de connaissances sur laquelle tout le reste s'appuie.
+        </p>
+      </div>
+
+      <div class="spec-card">
+        <h3>La Main</h3>
+        <p>
+          Maîtrise numérique, dans l'esprit des collectifs comme Anonymous : comprendre
+          comment fonctionnent les systèmes et les réseaux, coder, protéger son anonymat et
+          sa vie privée en ligne, repérer une faille pour mieux s'en protéger. Rendre le
+          groupe autonome et discret dans le monde numérique, comme l'Ombre l'est dans le
+          monde physique.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block card">
+    <h2>Devenir Complet</h2>
+    <p>
+      Un Passe-Mur devenu Complet — maîtrisant les neuf Spécialités — quitte traditionnellement
+      le réseau actif pour devenir un simple "point de passage" : il n'enseigne plus
+      qu'occasionnellement, à ceux qui le retrouvent par hasard ou par nécessité, sans jamais
+      chercher à recruter.
+    </p>
+  </section>
+
+  <section class="block warning-block">
+    <h2>Le danger de ce système</h2>
+    <p>
+      Plus on accumule de Spécialités, plus la tentation de tout contrôler — les gens, les
+      situations, soi-même à l'excès — grandit. Le code du groupe considère qu'un Passe-Mur
+      Complet qui recommence à vouloir <strong>dominer</strong> plutôt qu'<strong>équilibrer</strong>
+      a, de fait, quitté la Voie — même s'il en garde tous les pouvoirs.
+    </p>
+  </section>
+
+  <section class="block card join-section">
+    <div class="counter" id="member-counter">…</div>
+    <div class="counter-label">Passe-Murs ont rejoint le réseau</div>
+    <div class="join-actions">
+      <button class="btn" id="open-join">J'adhère à devenir Passe-Mur</button>
+      <button class="btn-secondary" id="open-specs">Sélectionner mes Spécialités</button>
+    </div>
+  </section>
+
+  <div class="cta-row">
+    <a href="forum.html" class="cta">En discuter sur le forum</a>
+  </div>
+</main>
+
+<dialog id="join-dialog">
+  <div class="dialog-body">
+    <h3>J'adhère à devenir Passe-Mur</h3>
+    <form class="stacked" id="join-form">
+      <div>
+        <label for="join-pseudo">Ton pseudo</label>
+        <input type="text" id="join-pseudo" required maxlength="30" placeholder="ex : Ombre-Grise">
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn-secondary" id="cancel-join">Annuler</button>
+        <button type="submit" class="btn">Confirmer</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<dialog id="specs-dialog">
+  <div class="dialog-body">
+    <h3>Sélectionner mes Spécialités</h3>
+    <form class="stacked" id="specs-form">
+      <div class="checkbox-grid" id="specs-checkboxes"></div>
+      <div class="dialog-actions">
+        <button type="button" class="btn-secondary" id="cancel-specs">Annuler</button>
+        <button type="submit" class="btn">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<footer class="site-footer">
+  Passe-Mur — un espace de discussion publique, pensé pour rester sûr.
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="supabase-config.js"></script>
+<script>
+const ALL_SPECIALITES = ["Le Corps", "Le Jeu", "L'Ombre", "Le Verbe", "Le Masque", "L'Ancre", "La Mémoire", "Le Savoir", "La Main"];
+
+const toastEl = document.getElementById('toast');
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  setTimeout(() => toastEl.classList.remove('show'), 2500);
+}
+
+async function refreshCounter() {
+  const { count, error } = await supabaseClient
+    .from('members')
+    .select('*', { count: 'exact', head: true });
+  document.getElementById('member-counter').textContent = error ? '—' : count;
+}
+
+const joinDialog = document.getElementById('join-dialog');
+document.getElementById('open-join').addEventListener('click', () => {
+  const savedPseudo = localStorage.getItem('passe-mur-pseudo');
+  if (savedPseudo) document.getElementById('join-pseudo').value = savedPseudo;
+  joinDialog.showModal();
+});
+document.getElementById('cancel-join').addEventListener('click', () => joinDialog.close());
+
+document.getElementById('join-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const pseudo = document.getElementById('join-pseudo').value.trim();
+  if (pseudo.length < 2) {
+    showToast('Choisis un pseudo.');
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from('members')
+    .insert({ pseudo })
+    .select()
+    .single();
+
+  if (error) {
+    showToast("Erreur lors de l'adhésion.");
+    console.error(error);
+    return;
+  }
+
+  localStorage.setItem('passe-mur-pseudo', pseudo);
+  localStorage.setItem('passe-mur-member-id', data.id);
+  joinDialog.close();
+  showToast(`Bienvenue ! Tu es Passe-Mur.`);
+  refreshCounter();
+});
+
+const specsDialog = document.getElementById('specs-dialog');
+const specsCheckboxesEl = document.getElementById('specs-checkboxes');
+specsCheckboxesEl.innerHTML = ALL_SPECIALITES.map((s, i) => `
+  <label class="checkbox-item">
+    <input type="checkbox" value="${s}" id="spec-${i}">
+    ${s}
+  </label>
+`).join('');
+
+document.getElementById('open-specs').addEventListener('click', async () => {
+  const memberId = localStorage.getItem('passe-mur-member-id');
+  if (!memberId) {
+    showToast("Rejoins d'abord le réseau avec le bouton \"J'adhère\".");
+    return;
+  }
+
+  const { data } = await supabaseClient
+    .from('members')
+    .select('specialites')
+    .eq('id', memberId)
+    .single();
+
+  const current = (data && data.specialites) || [];
+  specsCheckboxesEl.querySelectorAll('input[type=checkbox]').forEach(cb => {
+    cb.checked = current.includes(cb.value);
+  });
+
+  specsDialog.showModal();
+});
+document.getElementById('cancel-specs').addEventListener('click', () => specsDialog.close());
+
+document.getElementById('specs-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const memberId = localStorage.getItem('passe-mur-member-id');
+  if (!memberId) return;
+
+  const selected = Array.from(specsCheckboxesEl.querySelectorAll('input[type=checkbox]:checked')).map(cb => cb.value);
+
+  const { error } = await supabaseClient
+    .from('members')
+    .update({ specialites: selected })
+    .eq('id', memberId);
+
+  specsDialog.close();
+
+  if (error) {
+    showToast("Erreur lors de l'enregistrement.");
+    console.error(error);
+    return;
+  }
+
+  showToast('Spécialités enregistrées.');
+});
+
+refreshCounter();
+</script>
