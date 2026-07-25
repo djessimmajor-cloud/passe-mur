@@ -6,9 +6,12 @@
 <style>
   .stats-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 12px;
     margin-bottom: 16px;
+  }
+  @media (min-width: 500px) {
+    .stats-grid { grid-template-columns: repeat(4, 1fr); }
   }
   .stat-tile {
     background: var(--bg-card);
@@ -131,6 +134,10 @@
         <div class="stat-value" id="stat-posts">…</div>
         <div class="stat-label">Messages</div>
       </div>
+      <div class="stat-tile">
+        <div class="stat-value" id="stat-visits">…</div>
+        <div class="stat-label">Visites</div>
+      </div>
     </div>
     <div class="stat-label">Spécialités les plus choisies</div>
     <div class="top-specs" id="top-specs"></div>
@@ -209,15 +216,17 @@ function renderMembers() {
 }
 
 async function loadStats() {
-  const [{ count: memberCount }, { count: threadCount }, { count: postCount }] = await Promise.all([
+  const [{ count: memberCount }, { count: threadCount }, { count: postCount }, { count: visitCount }] = await Promise.all([
     supabaseClient.from('members').select('*', { count: 'exact', head: true }),
     supabaseClient.from('threads').select('*', { count: 'exact', head: true }),
     supabaseClient.from('posts').select('*', { count: 'exact', head: true }),
+    supabaseClient.from('site_visits').select('*', { count: 'exact', head: true }),
   ]);
 
   document.getElementById('stat-members').textContent = memberCount ?? 0;
   document.getElementById('stat-threads').textContent = threadCount ?? 0;
   document.getElementById('stat-posts').textContent = postCount ?? 0;
+  document.getElementById('stat-visits').textContent = visitCount ?? 0;
 }
 
 function renderTopSpecs() {
